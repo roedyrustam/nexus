@@ -8,7 +8,7 @@ flowchart LR
     Stdio["stdio Transport"]
     Http["Streamable HTTP / SSE Transport"]
     Guards["@nexus-mcp/guards\n(osmium + sinapsai)"]
-    Server["@nexus-mcp/server\n(18 MCP Tools + Resources + Prompts)"]
+    Server["@nexus-mcp/server\n(20 MCP Tools + Resources + Prompts)"]
     Bridge["SinapsAI Gateway Bridge\n(sinapsai v4.1)"]
     SDK["@nexus-mcp/adapter-sdk\n(SiteAdapter Interface)"]
     SQLite["Local SQLite Store\n(Dev zero-setup)"]
