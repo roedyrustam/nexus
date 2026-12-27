@@ -1,0 +1,45 @@
+services:
+  mcp-server:
+    build: .
+    container_name: nexus-web-mcp-server
+    command: ["bun", "run", "start:mcp:http"]
+    ports:
+      - "3100:3100"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  web-centaury:
+    build: .
+    container_name: nexus-web-centaury
+    command: ["bun", "run", "start:web"]
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["prod"]
+    environment:
+      POSTGRES_DB: nexus_mcp
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["prod"]
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

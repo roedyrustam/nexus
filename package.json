@@ -1,0 +1,31 @@
+{
+  "name": "nexus-web-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified MCP starter monorepo combining Osmium guardrails, SinapsAI gateway/security, and Centaury Bun-native fullstack architecture.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "bun --watch apps/web-centaury/src/index.ts",
+    "dev:mcp:stdio": "bun packages/mcp-server/src/stdio.ts",
+    "dev:mcp:http": "bun --watch packages/mcp-server/src/http.ts",
+    "start:web": "bun apps/web-centaury/src/index.ts",
+    "start:mcp:http": "bun packages/mcp-server/src/http.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "cli": "bun packages/mcp-server/src/cli.ts",
+    "check:mcp": "node C:/Users/roedy/.gemini/config/plugins/cobalt/skills/mcp-server-architect/scripts/mcp-contract-check.mjs mcp.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "sinapsai": "^4.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.8.2"
+  }
+}

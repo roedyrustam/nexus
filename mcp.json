@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "nexus-web-mcp": {
+      "command": "bun",
+      "args": ["run", "packages/mcp-server/src/stdio.ts"],
+      "env": {
+        "NEXUS_DB_PATH": "./data/nexus.sqlite",
+        "SITE_ADAPTER_MODE": "sqlite",
+        "MCP_STDIO_SCOPES": "cms:read,cms:write,data:read,data:write,admin:read,admin:write,analytics:read,delete"
+      }
+    },
+    "nexus-web-mcp-remote": {
+      "url": "http://localhost:3100/mcp",
+      "transport": "streamable-http",
+      "headers": {
+        "Authorization": "Bearer ${NEXUS_MCP_API_KEY}"
+      }
+    }
+  }
+}
