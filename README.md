@@ -5,6 +5,8 @@
 [![Runtime: Bun](https://img.shields.io/badge/Runtime-Bun%201.4+-f472b6.svg)](https://bun.sh)
 [![MCP: v1.x](https://img.shields.io/badge/MCP-v1.x-10b981.svg)](https://modelcontextprotocol.io)
 
+![nexus-web-mcp Zero-Trust Hybrid MCP Workflow](./docs/assets/mcp-workflow-hero.jpg)
+
 Hybrid **Model Context Protocol (MCP v1.x)** monorepo for controlling websites and synchronizing data directly through AI agents — built with Bun, TypeScript, deterministic zero-trust guardrails, multi-site adapters, and RAG search.
 
 Combines architectural patterns from:
