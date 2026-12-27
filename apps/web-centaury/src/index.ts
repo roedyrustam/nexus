@@ -38,12 +38,17 @@ export function createWebApp(dbPath = DB_PATH) {
 
     // UI pages + Legal Trio
     if (req.method === 'GET' && pathname === '/') {
-      const [metrics, pages, syncJobs, auditLogs] = await Promise.all([
+      const auditFilter = url.searchParams.get('audit');
+      const [metrics, pages, syncJobs, allLogs] = await Promise.all([
         store.getMetrics(),
         store.listPages(),
         store.listSyncJobs(10),
-        store.listAuditLogs(12),
+        store.listAuditLogs(40),
       ]);
+      const auditLogs =
+        auditFilter && auditFilter !== 'all'
+          ? allLogs.filter((l) => l.status === auditFilter)
+          : allLogs.slice(0, 12);
       return html(renderDashboard({ metrics, pages, syncJobs, auditLogs }));
     }
     if (req.method === 'GET' && pathname === '/privacy') return html(renderPrivacyPage());
@@ -178,6 +183,22 @@ export function createWebApp(dbPath = DB_PATH) {
         const body = (await req.json()) as Record<string, unknown>;
         return Response.json(await store.updateSettings(body));
       }
+    }
+    if (req.method === 'GET' && pathname === '/api/admin/audit.csv') {
+      const logs = redactDeep(await store.listAuditLogs(200));
+      const esc = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+      const csv = [
+        'id,created_at,actor,tool_name,scope,status,summary',
+        ...logs.map((l) =>
+          [esc(l.id), esc(l.created_at), esc(l.actor), esc(l.tool_name), esc(l.scope), esc(l.status), esc(l.summary)].join(','),
+        ),
+      ].join('\n');
+      return new Response(csv, {
+        headers: {
+          'content-type': 'text/csv; charset=utf-8',
+          'content-disposition': 'attachment; filename="nexus-audit-logs.csv"',
+        },
+      });
     }
     if (pathname === '/api/admin/audit') {
       if (req.method === 'GET') {

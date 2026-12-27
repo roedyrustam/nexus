@@ -15,6 +15,7 @@ import { registerCmsTools } from './tools/cms.ts';
 import { registerDataSyncTools } from './tools/data-sync.ts';
 import { registerAdminTools } from './tools/admin.ts';
 import { registerAnalyticsTools } from './tools/analytics.ts';
+import { registerRagTools } from './tools/rag.ts';
 import type { ToolRuntimeDeps } from './runtime.ts';
 
 export function createAdapterFromEnv(): SiteAdapter {
@@ -61,6 +62,7 @@ export function createNexusMcpServer(options: {
   registerDataSyncTools(server, deps);
   registerAdminTools(server, deps);
   registerAnalyticsTools(server, deps);
+  registerRagTools(server, deps);
 
   // Live resource exposing schema snapshot for defensive agent discovery
   server.resource('site-schema', 'nexus://site/schema', async (uri) => {

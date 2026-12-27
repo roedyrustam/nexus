@@ -243,16 +243,49 @@ export function renderDashboard(input: {
     </div>
 
     <div class="card section-gap">
-      <h2>Audit Log MCP Terbaru</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin:0;">Audit Log MCP Terbaru</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a href="/?audit=all" class="badge">all</a>
+          <a href="/?audit=ok" class="badge ok">ok</a>
+          <a href="/?audit=dry_run" class="badge">dry_run</a>
+          <a href="/?audit=denied" class="badge denied">denied</a>
+          <a href="/api/admin/audit.csv" class="badge">Export CSV</a>
+        </div>
+      </div>
       <table>
         <thead><tr><th>Tool</th><th>Actor</th><th>Status</th><th>Ringkasan</th></tr></thead>
         <tbody>${auditRows}</tbody>
       </table>
     </div>
+
+    <div class="card section-gap">
+      <h2>Generator Virtual API Key (SHA-256)</h2>
+      <p class="lead" style="margin-bottom:12px;">Buat entri key baru langsung di browser (Web Crypto API) untuk ditempel ke <code>MCP_VIRTUAL_KEYS</code> di <code>.env</code>.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input id="key-label" type="text" value="agent-bot" style="max-width:180px;" placeholder="label" />
+        <button class="btn" type="button" id="gen-key-btn">Generate Key</button>
+      </div>
+      <pre id="gen-key-out" style="display:none;margin-top:12px;padding:12px;background:#f4f4f5;border:1px solid var(--border);border-radius:6px;overflow:auto;font-size:12px;"></pre>
+    </div>
     <script>
       if (window.EventSource) {
         const es = new EventSource('/api/events');
         es.addEventListener('site_updated', () => window.location.reload());
+      }
+      const btn = document.getElementById('gen-key-btn');
+      if (btn && window.crypto && window.crypto.subtle) {
+        btn.addEventListener('click', async () => {
+          const label = (document.getElementById('key-label').value || 'agent-bot').replace(/[^a-zA-Z0-9_-]/g, '');
+          const rawBytes = new Uint8Array(24);
+          crypto.getRandomValues(rawBytes);
+          const rawKey = 'nx_' + btoa(String.fromCharCode(...rawBytes)).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+          const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawKey));
+          const hashHex = Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2,'0')).join('');
+          const out = document.getElementById('gen-key-out');
+          out.style.display = 'block';
+          out.textContent = 'Bearer Token (simpan sekali):\\n' + rawKey + '\\n\\nEntri MCP_VIRTUAL_KEYS:\\n' + label + ':' + hashHex + ':cms:read,cms:write,data:read,data:write,analytics:read';
+        });
       }
     </script>`,
   );
