@@ -6,6 +6,7 @@ import {
 } from '@nexus-mcp/guards';
 import {
   HttpSiteAdapter,
+  PostgresSiteAdapter,
   type SiteAdapter,
   SqliteSiteAdapter,
   WordPressSiteAdapter,
@@ -18,6 +19,9 @@ import type { ToolRuntimeDeps } from './runtime.ts';
 
 export function createAdapterFromEnv(): SiteAdapter {
   const mode = process.env.SITE_ADAPTER_MODE ?? 'sqlite';
+  if (mode === 'postgres') {
+    return new PostgresSiteAdapter(process.env.DATABASE_URL ?? '');
+  }
   if (mode === 'wordpress') {
     return new WordPressSiteAdapter({
       baseUrl: process.env.WP_SITE_URL ?? 'https://kausa.co.id',
